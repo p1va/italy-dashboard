@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>🇮🇹 Italia 2025 (in miliardi di €)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ["Inter", "sans-serif"]
+            }
+          }
+        }
+      };
+    </script>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="dashboard-shell">
+      <header class="dashboard-header">
+        <p class="dashboard-kicker">ECONOMIA ITALIANA NEL 2025</p>
+        <h1 class="dashboard-title">🇮🇹 Italia 2025 in mld di €</h1>
+        <p class="dashboard-lede">
+          Una vista semplificata sulla situazione economica italiana al solo fine di facilitarne la comprensione.
+        </p>
+      </header>
+
+      <section aria-label="Key cards" class="card-grid">
+        <article id="gdp-card" aria-live="polite" class="dashboard-card">
+          <p class="metric-label">PIL - PRODOTTO INTERNO LORDO</p>
+
+          <div class="metric-split">
+            <div>
+              <p class="metric-primary" id="gdp-value">--</p>
+            </div>
+
+            <div class="metric-kpi-column">
+              <div>
+                <p class="metric-label">PERCENTUALE PIL SOMMERSO</p>
+                <p class="metric-primary metric-primary-secondary metric-primary-compact" id="shadow-pct-value">--</p>
+              </div>
+              <div>
+                <p class="metric-label">VALORE PIL SOMMERSO</p>
+                <p class="metric-primary metric-primary-secondary metric-primary-compact" id="shadow-bn-value">--</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="stack-panel">
+            <p class="stack-panel-title">DA DOVE ARRIVA IL PIL (CATEGORIE PRINCIPALI)</p>
+            <div class="stacked-bar" id="gdp-breakdown" role="img" aria-label="Composizione"></div>
+            <p class="stack-note" id="gdp-breakdown-note"></p>
+          </div>
+
+          <div class="stack-panel">
+            <p class="stack-panel-title">PIL PER MACRO-AREA</p>
+            <div class="stacked-bar" id="gdp-region-breakdown" role="img" aria-label="PIL per macro-area italiana"></div>
+            <p class="stack-note" id="gdp-region-note"></p>
+          </div>
+        </article>
+
+        <article id="debt-card" aria-live="polite" class="dashboard-card">
+          <div class="debt-top-grid">
+            <div class="metric-secondary-grid debt-top-half">
+              <div>
+                <p class="metric-label">STOCK DEBITO PUBBLICO (MAASTRICHT, 2025)</p>
+                <p class="metric-primary" id="debt-value">--</p>
+              </div>
+              <div>
+                <p class="metric-label">DEBITO / PIL</p>
+                <p class="metric-primary metric-primary-secondary metric-primary-compact" id="debt-to-gdp-value">--</p>
+              </div>
+            </div>
+
+            <div class="metric-secondary-grid debt-top-half">
+              <div>
+                <p class="metric-label">INTERESSI SUL DEBITO</p>
+                <p class="metric-primary metric-primary-secondary metric-primary-compact" id="debt-service-value">--</p>
+              </div>
+              <div>
+                <p class="metric-label">TASSO DI INTERESSE MEDIO</p>
+                <p class="metric-primary metric-primary-secondary metric-primary-compact" id="debt-rate-value">--</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="stack-panel">
+            <p class="stack-panel-title">CHI DETIENE IL DEBITO ITALIANO</p>
+            <div class="stacked-bar" id="debt-breakdown" role="img" aria-label="Ripartizione detentori del debito"></div>
+            <p class="stack-note" id="debt-note">--</p>
+          </div>
+        </article>
+
+        <article id="finance-card" aria-live="polite" class="dashboard-card">
+          <div class="metric-split">
+            <div>
+              <p class="metric-label">SPESA STATALE IN UN ANNO</p>
+              <p class="metric-primary" id="state-spending-value">--</p>
+            </div>
+            <div>
+              <p class="metric-label">DEFICIT (NUOVO INDEBITAMENTO)</p>
+              <p class="metric-primary" id="state-deficit-value">--</p>
+            </div>
+          </div>
+
+          <div class="stack-panel">
+            <p class="stack-panel-title">ENTRATE DELLO STATO VS FLUSSI DI SPESA</p>
+            <div id="finance-sankey" class="sankey-wrap" role="img" aria-label="Diagramma Sankey entrate e spesa dello Stato"></div>
+            <p class="stack-note" id="finance-sankey-note">--</p>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <script src="app.js" type="module"></script>
+  </body>
+</html>

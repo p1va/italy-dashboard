@@ -1,0 +1,229 @@
+{
+  "meta": {
+    "country": "Italy",
+    "currency": "EUR",
+    "display": {
+      "approx_prefix": "~",
+      "default_unit": "bn",
+      "rounding": { "bn_decimals": 1, "pct_decimals": 1 },
+      "year_badges": true
+    },
+    "perimeter": {
+      "entity": "general_government",
+      "consolidation": "consolidated",
+      "accounting": "ESA2010",
+      "note": "All views refer to the same government perimeter; only the classification changes (economic vs functional)."
+    }
+  },
+
+  "sources": [
+    {
+      "id": "DPFP_2025",
+      "title": "Documento Programmatico di Finanza Pubblica 2025 (tables: GDP, revenue/spending, economic breakdown, deficit, interest, health memo item)",
+      "kind": "official_report",
+      "url": "https://documenti.camera.it/_dati/leg19/lavori/documentiparlamentari/IndiceETesti/244/001/INTERO.pdf",
+      "retrieved_at": "2026-02-10"
+    },
+    {
+      "id": "BDI_DebtHolders_2025_09",
+      "title": "Banca d’Italia – Public finance statistics (debt and holders, Sep 2025)",
+      "kind": "official_statistics",
+      "url": "https://www.bancaditalia.it/pubblicazioni/finanza-pubblica/2025-finanza-pubblica/statistiche_FPI_20251215.pdf",
+      "retrieved_at": "2026-02-10"
+    },
+    {
+      "id": "COFOG_Eurostat",
+      "title": "Eurostat – Government expenditure by function (COFOG)",
+      "kind": "official_statistics",
+      "url": "https://ec.europa.eu/eurostat/web/government-finance-statistics/data/database",
+      "retrieved_at": "2026-02-10"
+    },
+    {
+      "id": "ISTAT_Shadow_2023",
+      "title": "ISTAT – Economia non osservata nei conti nazionali (latest published: 2023 share)",
+      "kind": "official_statistics",
+      "url": "https://www.istat.it/comunicato-stampa/economia-non-osservata-nei-conti-nazionali-anni-2020-2023/",
+      "retrieved_at": "2026-02-10"
+    }
+  ],
+
+  "views": {
+    "economic_spending": {
+      "definition": {
+        "what_it_means": "Economic classification: what government spending is made of (wages, purchases, cash benefits, interest, investment…).",
+        "classification": "ESA2010_transactions",
+        "why_it_matters": "Always sums cleanly to total spending; best for one Sankey without double counting."
+      },
+
+      "time": { "year": 2025, "status": "estimate" },
+
+      "totals": {
+        "spending_total": { "value": 1143.7, "unit": "bn", "source": "DPFP_2025" },
+        "revenue_total":  { "value": 1075.9, "unit": "bn", "source": "DPFP_2025" },
+        "deficit":        { "value": 68.8,   "unit": "bn", "source": "DPFP_2025" }
+      },
+
+      "items": [
+        {
+          "id": "pensions",
+          "label": "👵 Pensions",
+          "kind": "flow",
+          "direction": "out",
+          "value": { "value": 287.9, "unit": "bn" },
+          "code": { "system": "ESA2010", "value": "D.62 (subset)" },
+          "source_ref": "DPFP_2025",
+          "notes": ["Subset of social benefits cash."]
+        },
+        {
+          "id": "other_cash_benefits",
+          "label": "🫶 Other cash benefits",
+          "kind": "flow",
+          "direction": "out",
+          "value": { "value": 121.3, "unit": "bn" },
+          "code": { "system": "ESA2010", "value": "D.62 (subset)" },
+          "source_ref": "DPFP_2025"
+        },
+        {
+          "id": "health_in_kind_proxy",
+          "label": "🏥 Social benefits in kind (mostly health)",
+          "kind": "flow",
+          "direction": "out",
+          "value": { "value": 138.2, "unit": "bn" },
+          "code": { "system": "ESA2010", "value": "D.63" },
+          "source_ref": "DPFP_2025",
+          "notes": [
+            "Not equal to COFOG Health. This is an economic bucket (in-kind social transfers)."
+          ]
+        },
+        {
+          "id": "public_wages",
+          "label": "🧑‍💼 Public wages",
+          "kind": "flow",
+          "direction": "out",
+          "value": { "value": 180.3, "unit": "bn" },
+          "code": { "system": "ESA2010", "value": "D.1" },
+          "source_ref": "DPFP_2025"
+        },
+        {
+          "id": "procurement_services",
+          "label": "🧱 Procurement & services",
+          "kind": "flow",
+          "direction": "out",
+          "value": { "value": 178.8, "unit": "bn" },
+          "code": { "system": "ESA2010", "value": "P.2" },
+          "source_ref": "DPFP_2025"
+        },
+        {
+          "id": "interest",
+          "label": "💸 Interest",
+          "kind": "flow",
+          "direction": "out",
+          "value": { "value": 87.5, "unit": "bn" },
+          "code": { "system": "ESA2010", "value": "D.41" },
+          "source_ref": "DPFP_2025",
+          "links": [{ "to": "debt_stock.total", "type": "depends_on_stock" }]
+        },
+        {
+          "id": "investment",
+          "label": "🏗️ Public investment",
+          "kind": "flow",
+          "direction": "out",
+          "value": { "value": 58.8, "unit": "bn" },
+          "code": { "system": "ESA2010", "value": "P.51g" },
+          "source_ref": "DPFP_2025"
+        },
+        {
+          "id": "other",
+          "label": "📦 Other spending",
+          "kind": "flow",
+          "direction": "out",
+          "value": { "value": 78.0, "unit": "bn" },
+          "source_ref": "DPFP_2025",
+          "notes": [
+            "Catch-all for smaller buckets (subsidies, other current, capital transfers, etc.)."
+          ]
+        }
+      ]
+    },
+
+    "functional_spending": {
+      "definition": {
+        "what_it_means": "Functional (COFOG): what government spending is for (health, education, defence, etc.).",
+        "classification": "COFOG",
+        "why_it_matters": "Lets you show 🏥🎓🛡️ without ambiguity, but is usually available with a lag."
+      },
+
+      "time": { "year": 2023, "status": "latest_actual" },
+
+      "totals": {
+        "spending_total_pct_gdp": { "value": 0.529, "unit": "ratio", "source": "COFOG_Eurostat" }
+      },
+
+      "items": [
+        { "id": "health", "label": "🏥 Health", "value": { "value": 0.065, "unit": "ratio_of_gdp" }, "code": { "system": "COFOG", "value": "GF07" }, "source_ref": "COFOG_Eurostat" },
+        { "id": "education", "label": "🎓 Education", "value": { "value": 0.039, "unit": "ratio_of_gdp" }, "code": { "system": "COFOG", "value": "GF09" }, "source_ref": "COFOG_Eurostat" },
+        { "id": "defence", "label": "🛡️ Defence", "value": { "value": 0.012, "unit": "ratio_of_gdp" }, "code": { "system": "COFOG", "value": "GF02" }, "source_ref": "COFOG_Eurostat" },
+        { "id": "social_protection", "label": "🧓 Social protection", "value": { "value": 0.211, "unit": "ratio_of_gdp" }, "code": { "system": "COFOG", "value": "GF10" }, "source_ref": "COFOG_Eurostat" },
+        { "id": "general_public_services", "label": "🏛️ General public services", "value": { "value": 0.074, "unit": "ratio_of_gdp" }, "code": { "system": "COFOG", "value": "GF01" }, "source_ref": "COFOG_Eurostat" },
+        { "id": "public_order_safety", "label": "👮 Public order & safety", "value": { "value": 0.020, "unit": "ratio_of_gdp" }, "code": { "system": "COFOG", "value": "GF03" }, "source_ref": "COFOG_Eurostat" },
+        { "id": "economic_affairs", "label": "🚆 Economic affairs", "value": { "value": 0.050, "unit": "ratio_of_gdp" }, "code": { "system": "COFOG", "value": "GF04" }, "source_ref": "COFOG_Eurostat" },
+        { "id": "housing_community", "label": "🏠 Housing & community amenities", "value": { "value": 0.043, "unit": "ratio_of_gdp" }, "code": { "system": "COFOG", "value": "GF06" }, "source_ref": "COFOG_Eurostat" },
+        { "id": "environment", "label": "🌿 Environmental protection", "value": { "value": 0.007, "unit": "ratio_of_gdp" }, "code": { "system": "COFOG", "value": "GF05" }, "source_ref": "COFOG_Eurostat" },
+        { "id": "recreation_culture", "label": "🎭 Recreation, culture & religion", "value": { "value": 0.008, "unit": "ratio_of_gdp" }, "code": { "system": "COFOG", "value": "GF08" }, "source_ref": "COFOG_Eurostat" }
+      ],
+
+      "display_policy": {
+        "show_year_badge": true,
+        "badge_text": "Latest actual COFOG year",
+        "year_mismatch_message": "Functional (COFOG) data lags. Compare shares, not exact € amounts vs 2025."
+      }
+    }
+  },
+
+  "gdp_context": {
+    "nominal_bn": 2260.65,
+    "origin_breakdown": {
+      "year": 2024,
+      "unit": "share_of_gdp",
+      "items": [
+        { "id": "services_va", "label": "Servizi", "share": 0.65 },
+        { "id": "industry_va", "label": "Industria", "share": 0.2171 },
+        { "id": "agriculture_va", "label": "Agricoltura", "share": 0.020253 },
+        { "id": "net_taxes_products", "label": "IVA", "share": 0.112647 }
+      ],
+      "note": "Quote del PIL lato produzione (valore aggiunto + imposte nette sui prodotti)."
+    },
+    "shadow_economy_latest": {
+      "year": 2023,
+      "non_observed_bn": 217.5,
+      "share_of_gdp_pct": 0.102,
+      "note": "Latest official estimate; includes underground + illegal activities (in national accounts terms)."
+    },
+    "regional_breakdown": {
+      "year": 2023,
+      "macro_areas_share_pct": {
+        "Nord-ovest": 33.2,
+        "Nord-est": 23.0,
+        "Centro": 21.4,
+        "Mezzogiorno": 22.4
+      },
+      "note": "Nord-est is inferred as 100 - (Nord-ovest + Centro + Mezzogiorno); values rounded."
+    }
+  },
+
+  "debt_stock": {
+    "definition": {
+      "what_it_means": "Maastricht/EDP general government gross debt (stock).",
+      "why_it_matters": "Links to interest flow; can show holders."
+    },
+    "time": { "as_of": "2025-09", "status": "actual" },
+    "total": { "value": 3080.9, "unit": "bn", "source_ref": "BDI_DebtHolders_2025_09" },
+    "holders": [
+      { "id": "non_residents", "label": "🌍 Stranieri", "share": 0.339, "source_ref": "BDI_DebtHolders_2025_09" },
+      { "id": "banks", "label": "🏦 Banche Italiane", "share": 0.201, "source_ref": "BDI_DebtHolders_2025_09" },
+      { "id": "central_bank", "label": "🏛️ Banca D'Italia", "share": 0.191, "source_ref": "BDI_DebtHolders_2025_09" },
+      { "id": "funds_insurers", "label": "🛡️ Fondi & Assicurazioni", "share": 0.127, "source_ref": "BDI_DebtHolders_2025_09" },
+      { "id": "other_residents", "label": "🏠 Famiglie Italiane", "share": 0.142, "source_ref": "BDI_DebtHolders_2025_09" }
+    ]
+  }
+}
