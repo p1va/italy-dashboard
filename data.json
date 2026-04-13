@@ -12,35 +12,35 @@
       "entity": "general_government",
       "consolidation": "consolidated",
       "accounting": "ESA2010",
-      "note": "All views refer to the same government perimeter; only the classification changes (economic vs functional)."
+      "note": "Tutte le viste si riferiscono allo stesso perimetro della finanza pubblica; cambia solo la classificazione dei dati (economica vs funzionale)."
     }
   },
 
   "sources": [
     {
       "id": "DPFP_2025",
-      "title": "Documento Programmatico di Finanza Pubblica 2025 (tables: GDP, revenue/spending, economic breakdown, deficit, interest, health memo item)",
+      "title": "Documento Programmatico di Finanza Pubblica 2025 (tabelle: PIL, entrate/spesa, composizione economica, deficit, interessi, memo sanità)",
       "kind": "official_report",
       "url": "https://documenti.camera.it/_dati/leg19/lavori/documentiparlamentari/IndiceETesti/244/001/INTERO.pdf",
       "retrieved_at": "2026-02-10"
     },
     {
       "id": "BDI_DebtHolders_2025_09",
-      "title": "Banca d’Italia – Public finance statistics (debt and holders, Sep 2025)",
+      "title": "Banca d’Italia – Statistiche di finanza pubblica (debito e detentori, set. 2025)",
       "kind": "official_statistics",
       "url": "https://www.bancaditalia.it/pubblicazioni/finanza-pubblica/2025-finanza-pubblica/statistiche_FPI_20251215.pdf",
       "retrieved_at": "2026-02-10"
     },
     {
       "id": "COFOG_Eurostat",
-      "title": "Eurostat – Government expenditure by function (COFOG)",
+      "title": "Eurostat – Spesa pubblica per funzione (COFOG)",
       "kind": "official_statistics",
       "url": "https://ec.europa.eu/eurostat/web/government-finance-statistics/data/database",
       "retrieved_at": "2026-02-10"
     },
     {
       "id": "ISTAT_Shadow_2023",
-      "title": "ISTAT – Economia non osservata nei conti nazionali (latest published: 2023 share)",
+      "title": "ISTAT – Economia non osservata nei conti nazionali (ultimo dato pubblicato: quota 2023)",
       "kind": "official_statistics",
       "url": "https://www.istat.it/comunicato-stampa/economia-non-osservata-nei-conti-nazionali-anni-2020-2023/",
       "retrieved_at": "2026-02-10"
@@ -66,7 +66,7 @@
       "items": [
         {
           "id": "pensions",
-          "label": "👵 Pensions",
+          "label": "👵 Pensioni",
           "kind": "flow",
           "direction": "out",
           "value": { "value": 287.9, "unit": "bn" },
@@ -76,7 +76,7 @@
         },
         {
           "id": "other_cash_benefits",
-          "label": "🫶 Other cash benefits",
+          "label": "🫶 Altre prestazioni monetarie",
           "kind": "flow",
           "direction": "out",
           "value": { "value": 121.3, "unit": "bn" },
@@ -85,7 +85,7 @@
         },
         {
           "id": "health_in_kind_proxy",
-          "label": "🏥 Social benefits in kind (mostly health)",
+          "label": "🏥 Prestazioni sociali in natura (soprattutto sanità)",
           "kind": "flow",
           "direction": "out",
           "value": { "value": 138.2, "unit": "bn" },
@@ -97,7 +97,7 @@
         },
         {
           "id": "public_wages",
-          "label": "🧑‍💼 Public wages",
+          "label": "🧑‍💼 Retribuzioni pubbliche",
           "kind": "flow",
           "direction": "out",
           "value": { "value": 180.3, "unit": "bn" },
@@ -106,7 +106,7 @@
         },
         {
           "id": "procurement_services",
-          "label": "🧱 Procurement & services",
+          "label": "🧱 Acquisti e servizi",
           "kind": "flow",
           "direction": "out",
           "value": { "value": 178.8, "unit": "bn" },
@@ -115,7 +115,7 @@
         },
         {
           "id": "interest",
-          "label": "💸 Interest",
+          "label": "💸 Interessi",
           "kind": "flow",
           "direction": "out",
           "value": { "value": 87.5, "unit": "bn" },
@@ -125,7 +125,7 @@
         },
         {
           "id": "investment",
-          "label": "🏗️ Public investment",
+          "label": "🏗️ Investimenti pubblici",
           "kind": "flow",
           "direction": "out",
           "value": { "value": 58.8, "unit": "bn" },
@@ -134,7 +134,7 @@
         },
         {
           "id": "other",
-          "label": "📦 Other spending",
+          "label": "📦 Altra spesa",
           "kind": "flow",
           "direction": "out",
           "value": { "value": 78.0, "unit": "bn" },
@@ -160,28 +160,29 @@
       },
 
       "items": [
-        { "id": "health", "label": "🏥 Health", "value": { "value": 0.065, "unit": "ratio_of_gdp" }, "code": { "system": "COFOG", "value": "GF07" }, "source_ref": "COFOG_Eurostat" },
-        { "id": "education", "label": "🎓 Education", "value": { "value": 0.039, "unit": "ratio_of_gdp" }, "code": { "system": "COFOG", "value": "GF09" }, "source_ref": "COFOG_Eurostat" },
-        { "id": "defence", "label": "🛡️ Defence", "value": { "value": 0.012, "unit": "ratio_of_gdp" }, "code": { "system": "COFOG", "value": "GF02" }, "source_ref": "COFOG_Eurostat" },
-        { "id": "social_protection", "label": "🧓 Social protection", "value": { "value": 0.211, "unit": "ratio_of_gdp" }, "code": { "system": "COFOG", "value": "GF10" }, "source_ref": "COFOG_Eurostat" },
-        { "id": "general_public_services", "label": "🏛️ General public services", "value": { "value": 0.074, "unit": "ratio_of_gdp" }, "code": { "system": "COFOG", "value": "GF01" }, "source_ref": "COFOG_Eurostat" },
-        { "id": "public_order_safety", "label": "👮 Public order & safety", "value": { "value": 0.020, "unit": "ratio_of_gdp" }, "code": { "system": "COFOG", "value": "GF03" }, "source_ref": "COFOG_Eurostat" },
-        { "id": "economic_affairs", "label": "🚆 Economic affairs", "value": { "value": 0.050, "unit": "ratio_of_gdp" }, "code": { "system": "COFOG", "value": "GF04" }, "source_ref": "COFOG_Eurostat" },
-        { "id": "housing_community", "label": "🏠 Housing & community amenities", "value": { "value": 0.043, "unit": "ratio_of_gdp" }, "code": { "system": "COFOG", "value": "GF06" }, "source_ref": "COFOG_Eurostat" },
-        { "id": "environment", "label": "🌿 Environmental protection", "value": { "value": 0.007, "unit": "ratio_of_gdp" }, "code": { "system": "COFOG", "value": "GF05" }, "source_ref": "COFOG_Eurostat" },
-        { "id": "recreation_culture", "label": "🎭 Recreation, culture & religion", "value": { "value": 0.008, "unit": "ratio_of_gdp" }, "code": { "system": "COFOG", "value": "GF08" }, "source_ref": "COFOG_Eurostat" }
+        { "id": "health", "label": "🏥 Sanità", "value": { "value": 0.065, "unit": "ratio_of_gdp" }, "code": { "system": "COFOG", "value": "GF07" }, "source_ref": "COFOG_Eurostat" },
+        { "id": "education", "label": "🎓 Istruzione", "value": { "value": 0.039, "unit": "ratio_of_gdp" }, "code": { "system": "COFOG", "value": "GF09" }, "source_ref": "COFOG_Eurostat" },
+        { "id": "defence", "label": "🛡️ Difesa", "value": { "value": 0.012, "unit": "ratio_of_gdp" }, "code": { "system": "COFOG", "value": "GF02" }, "source_ref": "COFOG_Eurostat" },
+        { "id": "social_protection", "label": "🧓 Protezione sociale", "value": { "value": 0.211, "unit": "ratio_of_gdp" }, "code": { "system": "COFOG", "value": "GF10" }, "source_ref": "COFOG_Eurostat" },
+        { "id": "general_public_services", "label": "🏛️ Servizi pubblici generali", "value": { "value": 0.074, "unit": "ratio_of_gdp" }, "code": { "system": "COFOG", "value": "GF01" }, "source_ref": "COFOG_Eurostat" },
+        { "id": "public_order_safety", "label": "👮 Ordine pubblico e sicurezza", "value": { "value": 0.020, "unit": "ratio_of_gdp" }, "code": { "system": "COFOG", "value": "GF03" }, "source_ref": "COFOG_Eurostat" },
+        { "id": "economic_affairs", "label": "🚆 Affari economici", "value": { "value": 0.050, "unit": "ratio_of_gdp" }, "code": { "system": "COFOG", "value": "GF04" }, "source_ref": "COFOG_Eurostat" },
+        { "id": "housing_community", "label": "🏠 Abitazioni e servizi alla collettività", "value": { "value": 0.043, "unit": "ratio_of_gdp" }, "code": { "system": "COFOG", "value": "GF06" }, "source_ref": "COFOG_Eurostat" },
+        { "id": "environment", "label": "🌿 Tutela dell'ambiente", "value": { "value": 0.007, "unit": "ratio_of_gdp" }, "code": { "system": "COFOG", "value": "GF05" }, "source_ref": "COFOG_Eurostat" },
+        { "id": "recreation_culture", "label": "🎭 Ricreazione, cultura e religione", "value": { "value": 0.008, "unit": "ratio_of_gdp" }, "code": { "system": "COFOG", "value": "GF08" }, "source_ref": "COFOG_Eurostat" }
       ],
 
       "display_policy": {
         "show_year_badge": true,
-        "badge_text": "Latest actual COFOG year",
-        "year_mismatch_message": "Functional (COFOG) data lags. Compare shares, not exact € amounts vs 2025."
+        "badge_text": "Ultimo anno COFOG disponibile",
+        "year_mismatch_message": "I dati funzionali (COFOG) arrivano con ritardo. Conviene confrontare le quote, non gli importi esatti in € con il 2025."
       }
     }
   },
 
   "gdp_context": {
     "nominal_bn": 2260.65,
+    "growth_rate_year_pct": 0.007,
     "origin_breakdown": {
       "year": 2024,
       "unit": "share_of_gdp",
@@ -207,7 +208,7 @@
         "Centro": 21.4,
         "Mezzogiorno": 22.4
       },
-      "note": "Nord-est is inferred as 100 - (Nord-ovest + Centro + Mezzogiorno); values rounded."
+      "note": "Il Nord-est è ricavato come 100 - (Nord-ovest + Centro + Mezzogiorno); valori arrotondati."
     }
   },
 

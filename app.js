@@ -8,15 +8,37 @@ const stackTintPalette = [
 ];
 
 const sankeyTintPalette = [
-  "rgba(255, 255, 255, 0.62)",
-  "rgba(255, 255, 255, 0.58)",
-  "rgba(255, 255, 255, 0.54)",
-  "rgba(255, 255, 255, 0.6)",
-  "rgba(255, 255, 255, 0.56)",
-  "rgba(255, 255, 255, 0.52)"
+  {
+    fill: "rgba(16, 185, 129, 0.24)",
+    stroke: "rgba(5, 150, 105, 0.88)",
+    link: "rgba(16, 185, 129, 0.48)"
+  },
+  {
+    fill: "rgba(59, 130, 246, 0.22)",
+    stroke: "rgba(37, 99, 235, 0.88)",
+    link: "rgba(59, 130, 246, 0.46)"
+  },
+  {
+    fill: "rgba(249, 115, 22, 0.22)",
+    stroke: "rgba(234, 88, 12, 0.88)",
+    link: "rgba(249, 115, 22, 0.44)"
+  },
+  {
+    fill: "rgba(244, 63, 94, 0.2)",
+    stroke: "rgba(225, 29, 72, 0.86)",
+    link: "rgba(244, 63, 94, 0.42)"
+  },
+  {
+    fill: "rgba(20, 184, 166, 0.22)",
+    stroke: "rgba(13, 148, 136, 0.88)",
+    link: "rgba(20, 184, 166, 0.44)"
+  },
+  {
+    fill: "rgba(234, 179, 8, 0.22)",
+    stroke: "rgba(202, 138, 4, 0.88)",
+    link: "rgba(234, 179, 8, 0.42)"
+  }
 ];
-
-const sankeyMonoStroke = "rgba(255, 255, 255, 0.9)";
 
 const formatNumberWithSpaces = (value, maximumFractionDigits = 0) =>
   new Intl.NumberFormat("fr-FR", {
@@ -29,6 +51,9 @@ const formatNumberWithSpaces = (value, maximumFractionDigits = 0) =>
 const formatBn = (value, maximumFractionDigits = 0) =>
   Number.isFinite(value) ? `${formatNumberWithSpaces(value, maximumFractionDigits)} €` : "n.d.";
 
+const formatBnWithUnit = (value, maximumFractionDigits = 1) =>
+  Number.isFinite(value) ? `${formatNumberWithSpaces(value, maximumFractionDigits)} mld €` : "n.d.";
+
 const formatPct = (value) =>
   Number.isFinite(value)
     ? `${new Intl.NumberFormat("it-IT", {
@@ -36,6 +61,42 @@ const formatPct = (value) =>
         maximumFractionDigits: 1
       }).format(value * 100)}%`
     : "n.d.";
+
+const formatDateLabel = (value) => {
+  if (!value) return null;
+
+  const isYearMonth = /^\d{4}-\d{2}$/.test(value);
+  const isoDate = isYearMonth ? `${value}-01` : value;
+  const date = new Date(`${isoDate}T00:00:00Z`);
+
+  if (Number.isNaN(date.getTime())) return value;
+
+  return new Intl.DateTimeFormat("it-IT", {
+    ...(isYearMonth
+      ? {
+          month: "long",
+          year: "numeric"
+        }
+      : {
+          day: "numeric",
+          month: "short",
+          year: "numeric"
+        }),
+    timeZone: "UTC"
+  }).format(date);
+};
+
+const formatSourceKind = (value) =>
+  String(value || "")
+    .replace(/_/g, " ")
+    .replace(/^\w/, (char) => char.toUpperCase());
+
+const getSankeyPaint = (index) => sankeyTintPalette[index % sankeyTintPalette.length];
+
+const truncateText = (value, maxLength = 18) => {
+  const text = String(value || "").trim();
+  return text.length > maxLength ? `${text.slice(0, maxLength - 1).trimEnd()}…` : text;
+};
 
 const extractEmoji = (label) => {
   const match = String(label || "").match(/(\p{Extended_Pictographic}|\p{Emoji_Presentation})+/u);
@@ -80,11 +141,17 @@ function showTooltip(event, entry) {
     ? formatBn(entry.valueBn, entry.valueDigits ?? 0)
     : "n.d.";
   const shareText = Number.isFinite(entry.share) ? formatPct(entry.share) : "n.d.";
+  const detailLines =
+    Array.isArray(entry.detailLines) && entry.detailLines.length ? entry.detailLines : [`${valueText} · ${shareText}`];
 
   el.innerHTML = `
     <p class="tooltip-icon">${emoji}</p>
     <p class="tooltip-name">${name || entry.label || "Dato"}</p>
-    <p class="tooltip-value">${valueText} · ${shareText}</p>
+    ${detailLines
+      .map(
+        (line, index) => `<p class="${index === 0 ? "tooltip-value" : "tooltip-detail"}">${line}</p>`
+      )
+      .join("")}
   `;
 
   el.classList.add("visible");
@@ -139,10 +206,12 @@ function createSegment(entry) {
     ""
   ).trim();
   const share = entry.share ?? 0;
+  const hasEmoji = emoji !== "•";
 
   if (entry.preferTextOnWide) {
-    const minShareForText = Number.isFinite(entry.minShareForText) ? entry.minShareForText : 0.14;
-    content.textContent = share >= minShareForText ? plainLabel || emoji : emoji;
+    const minShareForText = Number.isFinite(entry.minShareForText) ? entry.minShareForText : 0.06;
+    const minShareForEmoji = Number.isFinite(entry.minShareForEmoji) ? entry.minShareForEmoji : 0.04;
+    content.textContent = share >= minShareForText ? plainLabel || emoji : hasEmoji && share >= minShareForEmoji ? emoji : "";
     segment.appendChild(content);
     bindTooltipHandlers(segment, entry);
     return segment;
@@ -151,9 +220,11 @@ function createSegment(entry) {
   if (entry.forceEmoji || !Number.isFinite(entry.valueBn)) {
     content.textContent = emoji;
   } else if (share >= 0.22) {
-    content.textContent = `${emoji} ${formatBn(entry.valueBn)}`;
+    content.textContent = plainLabel ? `${plainLabel} ${formatBn(entry.valueBn)}` : `${emoji} ${formatBn(entry.valueBn)}`;
+  } else if (share >= 0.08) {
+    content.textContent = plainLabel || (hasEmoji ? emoji : "");
   } else {
-    content.textContent = emoji;
+    content.textContent = hasEmoji ? emoji : "";
   }
 
   segment.appendChild(content);
@@ -165,6 +236,28 @@ function createSvgEl(tag, attrs = {}) {
   const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
   Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, String(v)));
   return el;
+}
+
+function buildSankeyTooltipEntry(label, valueBn, spendingTotalBn, nominalGdpBn) {
+  const spendingShare =
+    Number.isFinite(valueBn) && Number.isFinite(spendingTotalBn) && spendingTotalBn > 0
+      ? valueBn / spendingTotalBn
+      : null;
+  const gdpShare =
+    Number.isFinite(valueBn) && Number.isFinite(nominalGdpBn) && nominalGdpBn > 0
+      ? valueBn / nominalGdpBn
+      : null;
+
+  return {
+    label,
+    valueBn,
+    share: spendingShare,
+    detailLines: [
+      formatBnWithUnit(valueBn, 1),
+      Number.isFinite(gdpShare) ? `${formatPct(gdpShare)} del PIL` : null,
+      Number.isFinite(spendingShare) ? `${formatPct(spendingShare)} della spesa totale` : null
+    ].filter(Boolean)
+  };
 }
 
 function getEconomicView(data) {
@@ -181,6 +274,29 @@ function getDebtStock(data) {
 
 function getGdpContext(data) {
   return data?.gdp_context;
+}
+
+function buildDatasetNote(data) {
+  const parts = [];
+  const economicYear = getEconomicView(data)?.time?.year;
+  const functionalYear = getFunctionalView(data)?.time?.year;
+  const gdpBreakdownYear = getGdpContext(data)?.origin_breakdown?.year;
+  const shadowYear = getGdpContext(data)?.shadow_economy_latest?.year;
+  const regionalYear = getGdpContext(data)?.regional_breakdown?.year;
+  const debtAsOf = getDebtStock(data)?.time?.as_of;
+
+  if (Number.isFinite(economicYear)) parts.push(`finanza pubblica ${economicYear}`);
+  if (Number.isFinite(functionalYear)) parts.push(`COFOG ${functionalYear}`);
+  if (Number.isFinite(gdpBreakdownYear)) parts.push(`origine del PIL ${gdpBreakdownYear}`);
+  if (Number.isFinite(shadowYear)) parts.push(`PIL sommerso ${shadowYear}`);
+  if (Number.isFinite(regionalYear)) parts.push(`macro-aree ${regionalYear}`);
+  if (debtAsOf) parts.push(`debito e detentori a ${formatDateLabel(debtAsOf)}`);
+
+  if (!parts.length) {
+    return "Il dataset combina fonti ufficiali con anni diversi; confronta prima le definizioni e poi i valori.";
+  }
+
+  return `Il dataset combina ${parts.join(", ")}. I confronti sono coerenti sul perimetro, ma non sempre sullo stesso anno statistico.`;
 }
 
 function estimateNominalGdp(data) {
@@ -277,27 +393,28 @@ function pickGdpRegionalBreakdown(data) {
   };
 }
 
-function renderFinanceSankey(container, leftNodes, middleNode, rightNodes) {
+function renderFinanceSankey(container, leftNodes, middleNode, rightNodes, nominalGdp) {
   container.innerHTML = "";
 
-  const width = 920;
-  const height = 320;
-  const top = 16;
-  const bottom = 16;
-  const gap = 8;
-  const nodeWidth = 16;
+  const width = 1120;
+  const height = 460;
+  const top = 72;
+  const bottom = 28;
+  const gap = 10;
+  const nodeWidth = 24;
+  const minThickness = 6;
   const chartHeight = height - top - bottom;
   const maxNodes = Math.max(leftNodes.length, rightNodes.length, 1);
   const scale = (chartHeight - gap * (maxNodes - 1)) / middleNode.value;
 
-  const leftX = 30;
+  const leftX = 190;
   const midX = Math.round(width * 0.5) - Math.round(nodeWidth / 2);
-  const rightX = width - 190;
+  const rightX = width - 190 - nodeWidth;
 
   const layoutColumn = (nodes, x) => {
     let y = top;
     return nodes.map((node) => {
-      const h = Math.max(4, node.value * scale);
+      const h = Math.max(minThickness, node.value * scale);
       const out = { ...node, x, y, h };
       y += h + gap;
       return out;
@@ -309,8 +426,10 @@ function renderFinanceSankey(container, leftNodes, middleNode, rightNodes) {
     ...middleNode,
     x: midX,
     y: top,
-    h: Math.max(4, middleNode.value * scale),
-    color: middleNode.color || sankeyTintPalette[1]
+    h: Math.max(minThickness, middleNode.value * scale),
+    color: middleNode.color || getSankeyPaint(1).fill,
+    strokeColor: middleNode.strokeColor || getSankeyPaint(1).stroke,
+    linkColor: middleNode.linkColor || getSankeyPaint(1).link
   };
   const right = layoutColumn(rightNodes, rightX);
 
@@ -323,23 +442,20 @@ function renderFinanceSankey(container, leftNodes, middleNode, rightNodes) {
   let midOutOffset = 0;
   right.forEach((target) => {
     const value = target.value;
-    const thickness = Math.max(3, value * scale);
+    const thickness = Math.max(minThickness - 1, value * scale);
     const sy = middle.y + midOutOffset + thickness / 2;
     const ty = target.y + thickness / 2;
     midOutOffset += thickness;
 
     const path = createSvgEl("path", {
       class: "sankey-link",
-      d: `M ${middle.x + nodeWidth} ${sy} C ${middle.x + 150} ${sy}, ${target.x - 110} ${ty}, ${target.x} ${ty}`,
-      stroke: sankeyMonoStroke,
+      d: `M ${middle.x + nodeWidth} ${sy} C ${middle.x + 180} ${sy}, ${target.x - 150} ${ty}, ${target.x} ${ty}`,
+      stroke: target.linkColor || target.strokeColor || target.color || middle.linkColor,
       "stroke-width": thickness
     });
 
     bindTooltipHandlers(path, {
-      label: `${middle.label} → ${target.label}`,
-      valueBn: value,
-      share: middleNode.value > 0 ? value / middleNode.value : null,
-      valueDigits: 3
+      ...buildSankeyTooltipEntry(`${middle.label} → ${target.label}`, value, middleNode.value, nominalGdp)
     });
 
     svg.appendChild(path);
@@ -348,29 +464,26 @@ function renderFinanceSankey(container, leftNodes, middleNode, rightNodes) {
   let midInOffset = 0;
   left.forEach((source) => {
     const value = source.value;
-    const thickness = Math.max(3, value * scale);
+    const thickness = Math.max(minThickness - 1, value * scale);
     const sy = source.y + thickness / 2;
     const ty = middle.y + midInOffset + thickness / 2;
     midInOffset += thickness;
 
     const path = createSvgEl("path", {
       class: "sankey-link",
-      d: `M ${source.x + nodeWidth} ${sy} C ${source.x + 140} ${sy}, ${middle.x - 120} ${ty}, ${middle.x} ${ty}`,
-      stroke: sankeyMonoStroke,
+      d: `M ${source.x + nodeWidth} ${sy} C ${source.x + 160} ${sy}, ${middle.x - 150} ${ty}, ${middle.x} ${ty}`,
+      stroke: source.linkColor || source.strokeColor || source.color || middle.linkColor,
       "stroke-width": thickness
     });
 
     bindTooltipHandlers(path, {
-      label: `${source.label} → ${middle.label}`,
-      valueBn: value,
-      share: middleNode.value > 0 ? value / middleNode.value : null,
-      valueDigits: 3
+      ...buildSankeyTooltipEntry(`${source.label} → ${middle.label}`, value, middleNode.value, nominalGdp)
     });
 
     svg.appendChild(path);
   });
 
-  const drawNode = (node, textAnchor = "start") => {
+  const drawNode = (node, side) => {
     const group = createSvgEl("g", { class: "sankey-node" });
 
     const rect = createSvgEl("rect", {
@@ -380,34 +493,65 @@ function renderFinanceSankey(container, leftNodes, middleNode, rightNodes) {
       height: node.h,
       rx: 4,
       ry: 4,
-      fill: node.color || sankeyTintPalette[0]
+      fill: node.color || getSankeyPaint(0).fill,
+      stroke: node.strokeColor || node.color || getSankeyPaint(0).stroke
     });
 
     group.appendChild(rect);
 
-    const textX = textAnchor === "start" ? node.x + nodeWidth + 6 : node.x - 6;
+    const emoji = extractEmoji(node.label);
+    const plainLabel = cleanLabel(node.label).replace(
+      /^(\p{Extended_Pictographic}|\p{Emoji_Presentation}|\s)+/u,
+      ""
+    ).trim();
+
+    let textX = node.x + nodeWidth + 14;
+    let textY = node.y + node.h / 2;
+    let textAnchor = "start";
+
+    if (side === "left") {
+      textX = node.x - 14;
+      textAnchor = "end";
+    } else if (side === "middle") {
+      textX = node.x + nodeWidth / 2;
+      textY = 34;
+      textAnchor = "middle";
+    }
+
     const text = createSvgEl("text", {
       x: textX,
-      y: node.y + node.h / 2,
+      y: textY,
+      class: "sankey-node-label",
       "dominant-baseline": "middle",
       "text-anchor": textAnchor
     });
-    text.textContent = extractEmoji(node.label);
+
+    if (emoji !== "•") {
+      const icon = createSvgEl("tspan", {
+        class: "sankey-node-icon"
+      });
+      icon.textContent = emoji;
+      text.appendChild(icon);
+    }
+
+    const caption = createSvgEl("tspan", {
+      class: "sankey-node-caption",
+      dx: emoji !== "•" ? 8 : 0
+    });
+    caption.textContent = truncateText(plainLabel || node.label, side === "middle" ? 16 : 20);
+    text.appendChild(caption);
     group.appendChild(text);
 
     bindTooltipHandlers(group, {
-      label: node.label,
-      valueBn: node.value,
-      share: middleNode.value > 0 ? node.value / middleNode.value : null,
-      valueDigits: 3
+      ...buildSankeyTooltipEntry(node.label, node.value, middleNode.value, nominalGdp)
     });
 
     svg.appendChild(group);
   };
 
-  left.forEach((node) => drawNode(node, "start"));
-  drawNode(middle, "start");
-  right.forEach((node) => drawNode(node, "end"));
+  left.forEach((node) => drawNode(node, "left"));
+  drawNode(middle, "middle");
+  right.forEach((node) => drawNode(node, "right"));
 
   container.appendChild(svg);
 }
@@ -418,6 +562,18 @@ function renderGdpCard(data) {
 
   document.getElementById("gdp-value").textContent = Number.isFinite(nominalGdp)
     ? formatBn(Math.round(nominalGdp / 100) * 100)
+    : "Dato non disponibile";
+
+  const growthCandidates = [
+    gdpContext?.growth_rate_year_pct,
+    gdpContext?.annual_growth_rate,
+    gdpContext?.gdp_growth?.value,
+    0.007
+  ];
+  const growthRaw = growthCandidates.map((value) => Number(value)).find((value) => Number.isFinite(value));
+  const growthShare = Number.isFinite(growthRaw) ? (growthRaw > 1 ? growthRaw / 100 : growthRaw) : null;
+  document.getElementById("gdp-growth-value").textContent = Number.isFinite(growthShare)
+    ? formatPct(growthShare)
     : "Dato non disponibile";
 
   const shadowData = gdpContext?.shadow_economy_latest;
@@ -446,13 +602,13 @@ function renderGdpCard(data) {
 
   values.forEach((entry) => {
     gdpBar.appendChild(
-      createSegment({
-        ...entry,
-        valueBn: Number.isFinite(nominalGdp) ? nominalGdp * entry.share : null,
-        preferTextOnWide: true,
-        minShareForText: 0.12
-      })
-    );
+        createSegment({
+          ...entry,
+          valueBn: Number.isFinite(nominalGdp) ? nominalGdp * entry.share : null,
+          preferTextOnWide: true,
+          minShareForText: 0.06
+        })
+      );
   });
 
   document.getElementById("gdp-breakdown-note").textContent = note;
@@ -528,7 +684,7 @@ function renderDebtCard(data) {
         valueBn: Number.isFinite(debtTotal) ? debtTotal * share : null,
         color: stackTintPalette[idx % stackTintPalette.length],
         preferTextOnWide: true,
-        minShareForText: 0.13
+        minShareForText: 0.08
       })
     );
   });
@@ -541,6 +697,7 @@ function renderFinanceCard(data) {
   const economic = getEconomicView(data);
   const functional = getFunctionalView(data);
   const totals = economic?.totals;
+  const estimatedGdp = estimateNominalGdp(data);
 
   const spending = totals?.spending_total?.value;
   const revenue = totals?.revenue_total?.value;
@@ -555,11 +712,26 @@ function renderFinanceCard(data) {
     : "Dato non disponibile";
 
   const leftNodes = [];
+  const revenuePaint = getSankeyPaint(0);
+  const deficitPaint = getSankeyPaint(2);
+  const spendingPaint = getSankeyPaint(1);
   if (Number.isFinite(revenue) && revenue > 0) {
-    leftNodes.push({ label: "💰 Entrate totali", value: revenue, color: sankeyTintPalette[0] });
+    leftNodes.push({
+      label: "💰 Entrate totali",
+      value: revenue,
+      color: revenuePaint.fill,
+      strokeColor: revenuePaint.stroke,
+      linkColor: revenuePaint.link
+    });
   }
   if (Number.isFinite(deficit) && deficit > 0) {
-    leftNodes.push({ label: "➕ Deficit", value: deficit, color: sankeyTintPalette[2] });
+    leftNodes.push({
+      label: "➕ Deficit",
+      value: deficit,
+      color: deficitPaint.fill,
+      strokeColor: deficitPaint.stroke,
+      linkColor: deficitPaint.link
+    });
   }
 
   const middleValue = Number.isFinite(spending)
@@ -571,7 +743,9 @@ function renderFinanceCard(data) {
   const middleNode = {
     label: "💳 Spesa totale",
     value: middleValue,
-    color: sankeyTintPalette[4]
+    color: spendingPaint.fill,
+    strokeColor: spendingPaint.stroke,
+    linkColor: spendingPaint.link
   };
 
   const functionalItems = Array.isArray(functional?.items) ? functional.items : [];
@@ -584,21 +758,29 @@ function renderFinanceCard(data) {
             const ratio = Number(item?.value?.value);
             if (!Number.isFinite(ratio) || ratio <= 0) return null;
             const shareOfSpending = ratio / functionalTotalPct;
+            const paint = getSankeyPaint(idx + 1);
             return {
               label: cleanLabel(item?.label),
               value: middleValue * shareOfSpending,
-              color: sankeyTintPalette[idx % sankeyTintPalette.length]
+              color: paint.fill,
+              strokeColor: paint.stroke,
+              linkColor: paint.link
             };
           })
           .filter((node) => node && Number.isFinite(node.value) && node.value > 0)
       : [];
 
   const rightNodesFromEconomic = (Array.isArray(economic?.items) ? economic.items : [])
-    .map((item, idx) => ({
-      label: cleanLabel(item?.label),
-      value: item?.value?.value,
-      color: sankeyTintPalette[idx % sankeyTintPalette.length]
-    }))
+    .map((item, idx) => {
+      const paint = getSankeyPaint(idx + 1);
+      return {
+        label: cleanLabel(item?.label),
+        value: item?.value?.value,
+        color: paint.fill,
+        strokeColor: paint.stroke,
+        linkColor: paint.link
+      };
+    })
     .filter((node) => Number.isFinite(node.value) && node.value > 0);
 
   const useFunctional = rightNodesFromFunctional.length > 0;
@@ -606,13 +788,102 @@ function renderFinanceCard(data) {
 
   const sankeyContainer = document.getElementById("finance-sankey");
   if (middleValue > 0 && leftNodes.length && rightNodes.length) {
-    renderFinanceSankey(sankeyContainer, leftNodes, middleNode, rightNodes);
+    renderFinanceSankey(sankeyContainer, leftNodes, middleNode, rightNodes, estimatedGdp);
     document.getElementById("finance-sankey-note").textContent = useFunctional
       ? "Entrate + deficit finanziano la spesa totale; a destra la ripartizione funzionale (COFOG) scalata sulla spesa totale."
       : "Entrate + deficit finanziano la spesa totale; a destra le principali voci di uscita economica.";
   } else {
     sankeyContainer.innerHTML = "";
     document.getElementById("finance-sankey-note").textContent = "Dati Sankey non disponibili.";
+  }
+}
+
+function renderSourcesCard(data) {
+  const perimeterNote =
+    data?.meta?.perimeter?.note ||
+    "Le viste fanno riferimento allo stesso perimetro pubblico; cambia soltanto la classificazione dei dati.";
+  const datasetNote = buildDatasetNote(data);
+  const sources = Array.isArray(data?.sources) ? data.sources : [];
+  const latestRetrievedAt = sources
+    .map((source) => source?.retrieved_at)
+    .filter(Boolean)
+    .sort()
+    .at(-1);
+
+  document.getElementById("perimeter-note").textContent = perimeterNote;
+  document.getElementById("dataset-note").textContent = datasetNote;
+  document.getElementById("sources-updated").textContent = latestRetrievedAt
+    ? `Fonti consultate il ${formatDateLabel(latestRetrievedAt)}`
+    : "Fonti non datate";
+
+  const list = document.getElementById("sources-list");
+  list.innerHTML = "";
+
+  if (!sources.length) {
+    const emptyItem = document.createElement("li");
+    emptyItem.className = "source-empty";
+    emptyItem.textContent = "Nessuna fonte elencata nel dataset.";
+    list.appendChild(emptyItem);
+    return;
+  }
+
+  sources.forEach((source) => {
+    const item = document.createElement("li");
+    item.className = "source-item";
+
+    const titleEl = document.createElement(source?.url ? "a" : "span");
+    titleEl.className = "source-link";
+    titleEl.textContent = source?.title || source?.id || "Fonte";
+
+    if (source?.url) {
+      titleEl.href = source.url;
+      titleEl.target = "_blank";
+      titleEl.rel = "noreferrer";
+    }
+
+    const meta = document.createElement("p");
+    meta.className = "source-meta";
+    meta.textContent = [
+      source?.id,
+      formatSourceKind(source?.kind),
+      source?.retrieved_at ? `consultata il ${formatDateLabel(source.retrieved_at)}` : null
+    ]
+      .filter(Boolean)
+      .join(" · ");
+
+    item.appendChild(titleEl);
+    item.appendChild(meta);
+    list.appendChild(item);
+  });
+}
+
+function renderLoadError() {
+  [
+    "gdp-value",
+    "gdp-growth-value",
+    "shadow-pct-value",
+    "shadow-bn-value",
+    "debt-value",
+    "debt-to-gdp-value",
+    "debt-service-value",
+    "debt-rate-value",
+    "state-spending-value",
+    "state-deficit-value",
+    "perimeter-note",
+    "dataset-note",
+    "sources-updated"
+  ].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = "Impossibile caricare i dati";
+  });
+
+  const list = document.getElementById("sources-list");
+  if (list) {
+    list.innerHTML = "";
+    const item = document.createElement("li");
+    item.className = "source-empty";
+    item.textContent = "Impossibile caricare l'elenco delle fonti.";
+    list.appendChild(item);
   }
 }
 
@@ -625,16 +896,9 @@ async function init() {
     renderGdpCard(data);
     renderDebtCard(data);
     renderFinanceCard(data);
+    renderSourcesCard(data);
   } catch (error) {
-    document.getElementById("gdp-value").textContent = "Impossibile caricare i dati";
-    document.getElementById("shadow-pct-value").textContent = "Impossibile caricare i dati";
-    document.getElementById("shadow-bn-value").textContent = "Impossibile caricare i dati";
-    document.getElementById("debt-value").textContent = "Impossibile caricare i dati";
-    document.getElementById("debt-to-gdp-value").textContent = "Impossibile caricare i dati";
-    document.getElementById("debt-service-value").textContent = "Impossibile caricare i dati";
-    document.getElementById("debt-rate-value").textContent = "Impossibile caricare i dati";
-    document.getElementById("state-spending-value").textContent = "Impossibile caricare i dati";
-    document.getElementById("state-deficit-value").textContent = "Impossibile caricare i dati";
+    renderLoadError();
     console.error(error);
   }
 }

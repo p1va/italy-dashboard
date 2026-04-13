@@ -1,27 +1,21 @@
 <!doctype html>
-<html lang="en">
+<html lang="it">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>🇮🇹 Italia 2025 (in miliardi di €)</title>
+    <meta
+      name="description"
+      content="Dashboard statico sulla finanza pubblica italiana: PIL, debito, spesa, deficit e fonti ufficiali in un'unica vista."
+    />
+    <meta name="theme-color" content="#eef2ff" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-      tailwind.config = {
-        theme: {
-          extend: {
-            fontFamily: {
-              sans: ["Inter", "sans-serif"]
-            }
-          }
-        }
-      };
-    </script>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
@@ -36,22 +30,22 @@
 
       <section aria-label="Key cards" class="card-grid">
         <article id="gdp-card" aria-live="polite" class="dashboard-card">
-          <p class="metric-label">PIL - PRODOTTO INTERNO LORDO</p>
-
-          <div class="metric-split">
-            <div>
+          <div class="gdp-top-metrics">
+            <div class="gdp-top-primary">
+              <p class="metric-label">PIL - PRODOTTO INTERNO LORDO</p>
               <p class="metric-primary" id="gdp-value">--</p>
             </div>
-
-            <div class="metric-kpi-column">
-              <div>
-                <p class="metric-label">PERCENTUALE PIL SOMMERSO</p>
-                <p class="metric-primary metric-primary-secondary metric-primary-compact" id="shadow-pct-value">--</p>
-              </div>
-              <div>
-                <p class="metric-label">VALORE PIL SOMMERSO</p>
-                <p class="metric-primary metric-primary-secondary metric-primary-compact" id="shadow-bn-value">--</p>
-              </div>
+            <div>
+              <p class="metric-label">CRESCITA PIL ANNUA</p>
+              <p class="metric-primary metric-primary-secondary metric-primary-compact" id="gdp-growth-value">--</p>
+            </div>
+            <div>
+              <p class="metric-label">PERCENTUALE PIL SOMMERSO</p>
+              <p class="metric-primary metric-primary-secondary metric-primary-compact" id="shadow-pct-value">--</p>
+            </div>
+            <div>
+              <p class="metric-label">VALORE PIL SOMMERSO</p>
+              <p class="metric-primary metric-primary-secondary metric-primary-compact" id="shadow-bn-value">--</p>
             </div>
           </div>
 
@@ -69,27 +63,22 @@
         </article>
 
         <article id="debt-card" aria-live="polite" class="dashboard-card">
-          <div class="debt-top-grid">
-            <div class="metric-secondary-grid debt-top-half">
-              <div>
-                <p class="metric-label">STOCK DEBITO PUBBLICO (MAASTRICHT, 2025)</p>
-                <p class="metric-primary" id="debt-value">--</p>
-              </div>
-              <div>
-                <p class="metric-label">DEBITO / PIL</p>
-                <p class="metric-primary metric-primary-secondary metric-primary-compact" id="debt-to-gdp-value">--</p>
-              </div>
+          <div class="gdp-top-metrics">
+            <div class="gdp-top-primary">
+              <p class="metric-label">STOCK DEBITO PUBBLICO (MAASTRICHT, 2025)</p>
+              <p class="metric-primary" id="debt-value">--</p>
             </div>
-
-            <div class="metric-secondary-grid debt-top-half">
-              <div>
-                <p class="metric-label">INTERESSI SUL DEBITO</p>
-                <p class="metric-primary metric-primary-secondary metric-primary-compact" id="debt-service-value">--</p>
-              </div>
-              <div>
-                <p class="metric-label">TASSO DI INTERESSE MEDIO</p>
-                <p class="metric-primary metric-primary-secondary metric-primary-compact" id="debt-rate-value">--</p>
-              </div>
+            <div>
+              <p class="metric-label">DEBITO / PIL</p>
+              <p class="metric-primary metric-primary-secondary metric-primary-compact" id="debt-to-gdp-value">--</p>
+            </div>
+            <div>
+              <p class="metric-label">INTERESSI SUL DEBITO</p>
+              <p class="metric-primary metric-primary-secondary metric-primary-compact" id="debt-service-value">--</p>
+            </div>
+            <div>
+              <p class="metric-label">TASSO DI INTERESSE MEDIO</p>
+              <p class="metric-primary metric-primary-secondary metric-primary-compact" id="debt-rate-value">--</p>
             </div>
           </div>
 
@@ -117,6 +106,25 @@
             <div id="finance-sankey" class="sankey-wrap" role="img" aria-label="Diagramma Sankey entrate e spesa dello Stato"></div>
             <p class="stack-note" id="finance-sankey-note">--</p>
           </div>
+        </article>
+      </section>
+
+      <section aria-label="Metodo e fonti" class="meta-grid">
+        <article class="dashboard-card sources-card">
+          <div class="sources-header">
+            <div>
+              <p class="metric-label">METODO E FONTI</p>
+              <h2 class="section-title">Perimetro, anni e riferimenti</h2>
+            </div>
+            <p class="sources-updated" id="sources-updated">--</p>
+          </div>
+
+          <p class="dashboard-lede dashboard-lede-compact" id="perimeter-note">--</p>
+          <p class="stack-note stack-note-strong" id="dataset-note">--</p>
+
+          <ul class="sources-list" id="sources-list">
+            <li class="source-empty">Caricamento fonti...</li>
+          </ul>
         </article>
       </section>
     </main>
